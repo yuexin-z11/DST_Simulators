@@ -1,6 +1,6 @@
 # DST Simulators
 
-A C++17 simulator for combinational Boolean circuits. It parses node declarations and logic gates, evaluates binary input vectors, and reports output bits in declaration order. A dependency queue lets gates appear in any order in the circuit file. The project also includes a batch runner for four benchmark circuits and an [Excel results workbook](p1/report_tables.xlsx).
+A C++17 simulator for combinational Boolean circuits. It parses node declarations and logic gates, evaluates binary input vectors, and reports output bits in declaration order. A dependency queue lets gates appear in any order in the circuit file. The project also includes a batch runner for four benchmark circuits and an [Excel results workbook](p1/report_tables.xlsx). A [deductive fault simulator prototype](p2/README.md) adds fault selection and a CLI scaffold; its fault propagation algorithm is still pending.
 
 ## Quick start
 

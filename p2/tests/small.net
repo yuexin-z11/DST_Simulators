@@ -1,0 +1,5 @@
+# Small acyclic circuit: input nets 1 and 2, AND output 3, INV output 4.
+INPUT 1 2 -1
+OUTPUT 4 -1
+AND 1 2 3
+INV 3 4
