@@ -1,9 +1,9 @@
 # Implementation roadmap
 
 - [x] Establish a C++17 build, CLI, fault representation, fault-file parser, and all-net enumeration.
-- [ ] Propagate deductive fault lists through each supported gate in topological order, including reconvergent fanout.
+- [x] Propagate deductive fault lists through each supported gate in topological order, including reconvergent fanout.
 - [ ] Validate fault-file entries against circuit net IDs.
-- [ ] Compare small-circuit results with a simple reference fault simulation.
+- [ ] Compare small-circuit results with a simple reference fault simulation. Focused gate and reconvergence checks are in `tests/test_fault_simulator.cpp`.
 - [ ] Add a reproducible seeded random-vector runner and plot cumulative fault coverage against vector count.
 - [ ] Report the first vector count exceeding 75% and 90% coverage, when reached.
 

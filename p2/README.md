@@ -1,6 +1,6 @@
-# Deductive fault simulator prototype
+# Deductive fault simulator
 
-This C++17 prototype is structured to find stuck-at faults in combinational circuits using per-net fault lists. It supports selecting all net faults or reading a list of requested faults. Each net has stuck-at-0 and stuck-at-1 candidates; fanout branches are not modeled as separate fault sites.
+This C++17 simulator finds stuck-at faults in combinational circuits using per-net fault lists. It supports all net faults or a list of requested faults. Each net has stuck-at-0 and stuck-at-1 candidates; fanout branches are not separate fault sites.
 
 ## Build
 
@@ -14,7 +14,7 @@ make -C p2 check
 
 ## Run
 
-The planned command line accepts a circuit, one or more binary input vectors, an output file, and either all faults or a fault-list file:
+The command line accepts a circuit, one or more binary input vectors, an output file, and either all faults or a fault-list file:
 
 ```bash
 mkdir -p p2/results
@@ -22,6 +22,6 @@ mkdir -p p2/results
 ./p2/build/fault_simulator --faults p2/tests/sample.faults --output p2/results/selected.txt p2/tests/small.net 11
 ```
 
-**Fault propagation is not implemented yet.** These simulation commands validate input, then exit with an error without creating a result file. The CLI, fault representation, fault-file parser, and all-net enumeration are in place. Circuit syntax and input bit order follow the [Boolean circuit simulator](../p1/README.md).
+The output file lists the union of faults detected across all supplied vectors and the detected-fault count. Gate order in the circuit file does not matter. Circuit syntax and input bit order follow the [Boolean circuit simulator](../p1/README.md). Fault-list entries must use `NET_ID 0` or `NET_ID 1`, one per line; an initial `Netno stuck-at-value` heading is accepted.
 
-See [TODO.md](TODO.md) for the remaining implementation and verification work.
+See [TODO.md](TODO.md) for remaining validation, benchmark, and coverage work.

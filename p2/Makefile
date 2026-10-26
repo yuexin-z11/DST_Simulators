@@ -12,7 +12,10 @@ build:
 build/fault_simulator: src/main.cpp src/fault_simulator.cpp include/fault_simulator.hpp ../p1/src/circuit.cpp ../p1/include/circuit.hpp | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) src/main.cpp src/fault_simulator.cpp ../p1/src/circuit.cpp -o $@
 
-# Check that the CLI accepts valid arguments and rejects incomplete runs.
-check: build/fault_simulator
+# Exercise gate propagation, reconvergent paths, and fault selection.
+build/test_fault_simulator: tests/test_fault_simulator.cpp src/fault_simulator.cpp include/fault_simulator.hpp ../p1/src/circuit.cpp ../p1/include/circuit.hpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) tests/test_fault_simulator.cpp src/fault_simulator.cpp ../p1/src/circuit.cpp -o $@
+
+check: build/fault_simulator build/test_fault_simulator
 	./build/fault_simulator --help
-	! ./build/fault_simulator --all --output build/example.txt tests/small.net 11
+	./build/test_fault_simulator

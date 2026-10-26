@@ -28,8 +28,8 @@ FaultSet all_net_faults(const Circuit& circuit);
 // TODO: reject fault sites that are absent from the loaded circuit before a run.
 FaultSet read_fault_list(const std::string& path);
 
-// Return selected faults observed at an output for one input vector.
-// TODO: implement good-value evaluation and deductive fault-list propagation.
+// Return selected faults observed at any output for one input vector.
+// Fault lists propagate in dependency order, including reconvergent paths.
 FaultSet detect_faults(const Circuit& circuit, const std::string& input_vector,
                        const FaultSet& selected_faults);
 
