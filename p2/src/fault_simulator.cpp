@@ -126,7 +126,7 @@ int gate_value(const Gate& gate, int a, int b) {
     }
 
     // this gate's own output net, stuck at the opposite of its good value
-    out.faults.insert({gate.destination, ___});
+    out.faults.insert({gate.destination, 1 - out.good});
     return out;
 }
 } // namespace
@@ -203,28 +203,54 @@ void validate_fault_list(const Circuit& circuit, const FaultSet& requested) {
 
 }
 
-// STEP 5
-// TODO:
-//   - Validate vector length and characters (as in Circuit::simulate).
-//   - Primary input i: good = vector bit, list = { input stuck-at (1 - good) }.
-//   - Visit gates in gate_order(), storing propagate_gate() at the destination.
-//   - Detected = union of the primary output lists, keeping only faults in
-//     selected_faults. Filter at the end, not at the inputs: why?
-FaultSet detect_faults(const Circuit& circuit, const std::string& input_vector,
-                       const FaultSet& selected_faults) {
-    (void)circuit;
-    (void)input_vector;
-    (void)selected_faults;
-    not_implemented("detect_faults");
+
+FaultSet detect_faults(const Circuit& circuit, const std::string& input_vector, const FaultSet& selected_faults) {
+    // same vector checks as P1
+    if (input_vector.size() != circuit.inputs.size()) {
+        throw std::invalid_argument("Input vector length must match the number of inputs");
+    }
+    if (input_vector.find_first_not_of("01") != std::string::npos) {
+        throw std::invalid_argument("Input vector must contain only 0 and 1");
+    }
+
+    // good value and fault list for every net
+    std::unordered_map<int, NetState> nets;
+
+    // good bit from the vector
+    for (std::size_t i = 0; i < circuit.inputs.size(); ++i) {
+        const int net = circuit.inputs[i];
+        const int good = input_vector[i] - '0'; // convert the characters
+        nets[net] = {good, {{net, 1 - good}}};
+    }
+
+    // gates in dependency order
+    for (std::size_t index : gate_order(circuit)) {
+        const Gate& gate = circuit.gates[index];
+        std::vector<const NetState*> in;
+        for (int source : gate.sources) {
+            in.push_back(&nets.at(source));
+        }
+        nets[gate.destination] = propagate_gate(gate, in);
+    }
+
+    // a fault is detected if it flips any primary output
+    FaultSet detected;
+    for (int output : circuit.outputs) {
+        for (const Fault& f : nets.at(output).faults) {
+            if (selected_faults.count(f) != 0) detected.insert(f);
+        }
+    }
+    return detected;
 }
 
-// STEP 6
-// TODO: Call detect_faults per vector and union the results.
-FaultSet detect_over_vectors(const Circuit& circuit,
-                             const std::vector<std::string>& input_vectors,
-                             const FaultSet& selected_faults) {
-    (void)circuit;
-    (void)input_vectors;
-    (void)selected_faults;
-    not_implemented("detect_over_vectors");
+
+FaultSet detect_over_vectors(const Circuit& circuit, const std::vector<std::string>& input_vectors, const FaultSet& selected_faults) {
+    FaultSet detected;
+    for (const std::string& vector : input_vectors) {
+        // faults found by this vector
+        const FaultSet current = detect_faults(circuit, vector, selected_faults);
+        // add them to the running total
+        detected.insert(current.begin(), current.end());
+    }
+    return detected;
 }
