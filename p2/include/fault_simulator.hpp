@@ -9,15 +9,19 @@
 #include <string>
 #include <vector>
 
-struct Fault {
+struct Fault
+{
     int net;
     int stuck_at;
 
     // Stable ordering keeps result files reproducible and removes duplicates.
-    bool operator<(const Fault& other) const {
+    bool operator<(const Fault& other) const
+    {
         return net < other.net || (net == other.net && stuck_at < other.stuck_at);
     }
-    bool operator==(const Fault& other) const {
+    // Lets tests compare whole fault sets.
+    bool operator==(const Fault& other) const
+    {
         return net == other.net && stuck_at == other.stuck_at;
     }
 };
@@ -25,20 +29,23 @@ struct Fault {
 // Fault lists are sets so union, intersection, and difference are direct.
 using FaultSet = std::set<Fault>;
 
-// STEP 1: Enumerate both stuck-at values for every net in the circuit.
+// Enumerate both stuck-at values for every net: primary inputs, primary
+// outputs, and gate outputs.
 FaultSet all_net_faults(const Circuit& circuit);
 
-// STEP 2: Read lines of "Netno stuck-at-value" data, e.g. "3 0".
+// Read lines of "Netno stuck-at-value" data, e.g. "3 0". Blank lines and an
+// initial "Netno stuck-at-value" heading are skipped.
 FaultSet read_fault_list(const std::string& path);
 
-// STEP 2: Reject requested faults whose net is not in the circuit.
+// Throw if a requested fault is not in all_net_faults(circuit).
 void validate_fault_list(const Circuit& circuit, const FaultSet& requested);
 
-// STEPS 3-5: Return selected faults observed at any output for one vector.
+// Deductive simulation of one vector: propagate fault lists through the gates
+// in dependency order and return the selected faults that reach any output.
 FaultSet detect_faults(const Circuit& circuit, const std::string& input_vector,
                        const FaultSet& selected_faults);
 
-// STEP 6: Union detected faults over a vector set.
+// Union of detect_faults over a vector set.
 FaultSet detect_over_vectors(const Circuit& circuit,
                              const std::vector<std::string>& input_vectors,
                              const FaultSet& selected_faults);

@@ -7,17 +7,17 @@ Work top to bottom. Each step names the file and function to fill in; run `make 
 - [x] **Step 1: Fault universe.** `src/fault_simulator.cpp` → `all_net_faults`. Every net gets s-a-0 and s-a-1.
 - [x] **Step 2: Fault file input.** `read_fault_list` and `validate_fault_list`. Format is `Netno stuck-at-value`.
 - [x] **Step 3: Gate schedule.** `gate_order` in the anonymous namespace. It gives a topological order reusing the P1 ready-queue idea.
-- [ ] **Step 4: List-processing rule.** `propagate_gate`. Uses the controlling-value set rules from class: ∪, ∩, and −, then adds the local output fault.
-- [ ] **Step 5: One-vector simulation.** `detect_faults`. Seeds the primary input lists, propagates them in order, and collects the output lists filtered by the selected faults.
-- [ ] **Step 6: Vector set.** `detect_over_vectors`. Takes the union over the vectors.
-- [ ] **Step 7: CLI.** `src/main.cpp`. Handles `--all` / `--faults FILE` and `--output FILE`, and writes the results file.
-- [ ] **Step 8: Independent check.** `tests/test_fault_simulator.cpp` → `check_against_serial`. A serial stuck-at simulator serves as the oracle.
-- [ ] **Part (a) runs.** Run the eight required vectors and save the outputs under `p2/results/`.
+- [x] **Step 4: List-processing rule.** `propagate_gate`. Uses the controlling-value set rules from class: ∪, ∩, and −, then adds the local output fault.
+- [x] **Step 5: One-vector simulation.** `detect_faults`. Seeds the primary input lists, propagates them in order, and collects the output lists filtered by the selected faults.
+- [x] **Step 6: Vector set.** `detect_over_vectors`. Takes the union over the vectors.
+- [x] **Step 7: CLI.** `src/main.cpp`. Handles `--all` / `--faults FILE` and `--output FILE`, and writes the results file.
+- [x] **Step 8: Independent check.** `tests/test_fault_simulator.cpp` → `check_against_serial`. A serial stuck-at simulator matches `detect_faults` on the eight Part (a) vectors and all 128 s27 vectors.
+- [x] **Part (a) runs.** Run the eight required vectors and save the outputs under `p2/results/`.
 
 ## Random coverage: Part (b)
 
-- [ ] **Step 9: Coverage runner.** `src/random_coverage.cpp`. Seeded random vectors, a per-vector cumulative coverage CSV, and the 75% / 90% thresholds.
-- [ ] **Step 10: Plots.** `scripts/plot_coverage.py`. One coverage curve per circuit.
+- [x] **Step 9: Coverage runner.** `src/random_coverage.cpp`. Seeded random vectors, a per-vector cumulative coverage CSV, and the 75% / 90% thresholds.
+- [x] **Step 10: Plots.** `scripts/plot_coverage.py`. One coverage curve per circuit.
 - [ ] **Step 11: Report.** A concise typed report covering the data structures, algorithm, Part (a) faults, Part (b) plots and thresholds, the seed, and the denominator.
 
 ## Required Part (a) vectors
