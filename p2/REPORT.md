@@ -1,6 +1,6 @@
 # ECE 6140 Project Part 2: Deductive Fault Simulator
 
-Isaac Geng · Oct 28, 2026
+Yuexin Zhang · Oct 28, 2026
 
 ## 1. Implementation
 
@@ -75,9 +75,23 @@ Coverage goes above 75% within 7 to 12 random vectors on all four circuits, and 
 
 **Method.** The `random_coverage` program draws one random bit per primary input from a `std::mt19937` generator with a fixed seed (6140), so a run can be repeated exactly. After each vector it simulates all faults, adds the new detections to a running set, and writes one CSV row: vector count, faults detected so far, total faults, and coverage. Each circuit got 1000 vectors. Coverage is measured against the full fault universe (every net stuck-at-0 and stuck-at-1). I did not remove faults that might be undetectable, since the handout doesn't ask for that, so 100% is not guaranteed.
 
-![Fault coverage versus number of random vectors for s27, s298f_2, s344f_2 and s349f_2. Dashed lines mark 75% and 90%; the x axis is logarithmic.](results/coverage_all.png)
+Figures 1 to 4 show cumulative fault coverage against the number of applied random vectors (seed 6140). The dashed lines are at 75% and 90%. The x axis is logarithmic, because almost all of the rise happens in the first 50 vectors.
 
-*Figure 1. Cumulative fault coverage against the number of applied random vectors (seed 6140). Dashed lines are at 75% and 90%. The x axis is logarithmic, because almost all of the rise happens in the first 50 vectors.*
+![Fault coverage versus number of random vectors for s27](results/s27_coverage.png)
+
+*Figure 1. s27.*
+
+![Fault coverage versus number of random vectors for s298f_2](results/s298f_2_coverage.png)
+
+*Figure 2. s298f_2.*
+
+![Fault coverage versus number of random vectors for s344f_2](results/s344f_2_coverage.png)
+
+*Figure 3. s344f_2.*
+
+![Fault coverage versus number of random vectors for s349f_2](results/s349f_2_coverage.png)
+
+*Figure 4. s349f_2.*
 
 | Circuit | Faults | Vectors for > 75% | Vectors for > 90% | Coverage after 1000 vectors |
 | --- | --- | --- | --- | --- |
