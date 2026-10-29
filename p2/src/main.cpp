@@ -1,4 +1,4 @@
-// Command-line entry point. Results are written only after simulation succeeds.
+// STEP 7: Command-line entry point for Part (a).
 #include "fault_simulator.hpp"
 
 #include <exception>
@@ -21,38 +21,17 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     try {
-        if (argc < 6) {
-            usage(std::cerr);
-            return 2;
-        }
-        int index = 1;
-        const std::string mode = argv[index++];
-        std::string fault_file;
-        if (mode == "--faults") {
-            if (index >= argc) throw std::invalid_argument("Missing fault list path");
-            fault_file = argv[index++];
-        } else if (mode != "--all") {
-            throw std::invalid_argument("Select --all or --faults FILE");
-        }
-        if (index >= argc || std::string(argv[index++]) != "--output" || index >= argc) {
-            throw std::invalid_argument("Expected --output FILE");
-        }
-        const std::string output_path = argv[index++];
-        if (index + 1 >= argc) throw std::invalid_argument("Expected circuit and vector");
-        const Circuit circuit = Circuit::read(argv[index++]);
-        const std::vector<std::string> vectors(argv + index, argv + argc);
-        const FaultSet selected = mode == "--all" ? all_net_faults(circuit)
-                                                    : read_fault_list(fault_file);
-        // TODO: Validate requested fault net IDs against all_net_faults(circuit)
-        // before simulation, so a typo in a fault file cannot silently pass.
-        const FaultSet detected = detect_over_vectors(circuit, vectors, selected);
-
-        // Delayed creation avoids leaving a plausible but incomplete result.
-        std::ofstream output(output_path);
-        if (!output) throw std::runtime_error("Cannot write output file: " + output_path);
-        output << "Detected faults:\n";
-        for (const Fault& fault : detected) output << fault.net << ' ' << fault.stuck_at << '\n';
-        output << "Number of faults detected: " << detected.size() << '\n';
+        // TODO:
+        //   1. Parse the mode: --all, or --faults FILE.
+        //   2. Parse --output FILE.
+        //   3. Read the circuit with Circuit::read and collect the vectors.
+        //   4. Build the selected fault set: all_net_faults, or
+        //      read_fault_list followed by validate_fault_list.
+        //   5. Run detect_over_vectors.
+        //   6. Only after success, write the detected faults (one "net value"
+        //      per line) and "Number of faults detected: N" to the output file.
+        (void)argc;
+        throw std::logic_error("Not implemented yet: command line");
     } catch (const std::exception& error) {
         std::cerr << "error: " << error.what() << '\n';
         return 1;

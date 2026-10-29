@@ -17,24 +17,28 @@ struct Fault {
     bool operator<(const Fault& other) const {
         return net < other.net || (net == other.net && stuck_at < other.stuck_at);
     }
+    bool operator==(const Fault& other) const {
+        return net == other.net && stuck_at == other.stuck_at;
+    }
 };
 
+// Fault lists are sets so union, intersection, and difference are direct.
 using FaultSet = std::set<Fault>;
 
-// Enumerate both stuck-at values for every primary-input and gate-output net.
+// STEP 1: Enumerate both stuck-at values for every net in the circuit.
 FaultSet all_net_faults(const Circuit& circuit);
 
-// Read lines of "Netno stuck-at-value" data, e.g. "3 0". The heading is optional.
-// TODO: reject fault sites that are absent from the loaded circuit before a run.
+// STEP 2: Read lines of "Netno stuck-at-value" data, e.g. "3 0".
 FaultSet read_fault_list(const std::string& path);
 
-// Return selected faults observed at any output for one input vector.
-// Fault lists propagate in dependency order, including reconvergent paths.
+// STEP 2: Reject requested faults whose net is not in the circuit.
+void validate_fault_list(const Circuit& circuit, const FaultSet& requested);
+
+// STEPS 3-5: Return selected faults observed at any output for one vector.
 FaultSet detect_faults(const Circuit& circuit, const std::string& input_vector,
                        const FaultSet& selected_faults);
 
-// Union detected faults over a vector set. Keep this result separate from
-// per-vector detection so random coverage can be sampled after each test.
+// STEP 6: Union detected faults over a vector set.
 FaultSet detect_over_vectors(const Circuit& circuit,
                              const std::vector<std::string>& input_vectors,
                              const FaultSet& selected_faults);

@@ -1,10 +1,30 @@
-# Implementation roadmap
+# Part 2 roadmap
 
-- [x] Establish a C++17 build, CLI, fault representation, fault-file parser, and all-net enumeration.
-- [x] Propagate deductive fault lists through each supported gate in topological order, including reconvergent fanout.
-- [ ] Validate fault-file entries against circuit net IDs.
-- [ ] Compare small-circuit results with a simple reference fault simulation. Focused gate and reconvergence checks are in `tests/test_fault_simulator.cpp`.
-- [ ] Add a reproducible seeded random-vector runner and plot cumulative fault coverage against vector count.
-- [ ] Report the first vector count exceeding 75% and 90% coverage, when reached.
+Work top to bottom. Each step names the file and function to fill in; run `make -C p2 check` after each one.
 
-For binary gates, the propagation rules depend on the two good input values. For AND, two `1` inputs pass the union of input fault lists; two `0` inputs pass their intersection; a `0` and `1` pair passes the `0` input's list minus the `1` input's list. OR uses the dual rules. NAND and NOR have the same propagated fault sets as AND and OR respectively because inversion preserves whether the output differs from its good value. Add the output net's local opposite-value stuck-at fault after propagation. Use a true topological schedule because circuit file gate order is not guaranteed.
+## Core simulator: Part (a)
+
+- [x] **Step 1: Fault universe.** `src/fault_simulator.cpp` → `all_net_faults`. Every net gets s-a-0 and s-a-1.
+- [x] **Step 2: Fault file input.** `read_fault_list` and `validate_fault_list`. Format is `Netno stuck-at-value`.
+- [x] **Step 3: Gate schedule.** `gate_order` in the anonymous namespace. It gives a topological order reusing the P1 ready-queue idea.
+- [ ] **Step 4: List-processing rule.** `propagate_gate`. Uses the controlling-value set rules from class: ∪, ∩, and −, then adds the local output fault.
+- [ ] **Step 5: One-vector simulation.** `detect_faults`. Seeds the primary input lists, propagates them in order, and collects the output lists filtered by the selected faults.
+- [ ] **Step 6: Vector set.** `detect_over_vectors`. Takes the union over the vectors.
+- [ ] **Step 7: CLI.** `src/main.cpp`. Handles `--all` / `--faults FILE` and `--output FILE`, and writes the results file.
+- [ ] **Step 8: Independent check.** `tests/test_fault_simulator.cpp` → `check_against_serial`. A serial stuck-at simulator serves as the oracle.
+- [ ] **Part (a) runs.** Run the eight required vectors and save the outputs under `p2/results/`.
+
+## Random coverage: Part (b)
+
+- [ ] **Step 9: Coverage runner.** `src/random_coverage.cpp`. Seeded random vectors, a per-vector cumulative coverage CSV, and the 75% / 90% thresholds.
+- [ ] **Step 10: Plots.** `scripts/plot_coverage.py`. One coverage curve per circuit.
+- [ ] **Step 11: Report.** A concise typed report covering the data structures, algorithm, Part (a) faults, Part (b) plots and thresholds, the seed, and the denominator.
+
+## Required Part (a) vectors
+
+| Circuit | Vectors |
+| --- | --- |
+| s27 | `1101101`, `0101001` |
+| s298f_2 | `10101011110010101`, `11101110101110111` |
+| s344f_2 | `101010101010111101111111`, `111010111010101010001100` |
+| s349f_2 | `101000000010101011111111`, `111111101010101010001111` |
