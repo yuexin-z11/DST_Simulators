@@ -8,9 +8,9 @@ Due **Dec 3, 2026** (Canvas) + a live demo with faults given on the day. Work to
 - [x] **Step 2: Five-valued gate.** `evaluate`. Split into good/faulty parts. Write `check_logic5` in `tests/test_podem.cpp` alongside it.
   - Helpers: `good`/`faulty` split a value into 0/1/X halves; `and3`/`or3`/`not3`; `combine(g, f)`: (1,1) -> One, (0,0) -> Zero, (1,0) -> D, (0,1) -> Dbar, any X -> X.
   - Test rows: AND(D,1)=D, AND(D,D̄)=0, AND(D,X)=X, AND(D,0)=0, OR(D̄,0)=D̄, NAND(D,1)=D̄, NOR(D,D̄)=0.
-- [ ] **Step 3: Structure.** `Podem::Podem`: topological order (P2's `gate_order`, now public in `fault_simulator.hpp`), net → driver gate, net → fanout gates, PI/PO lookup.
-- [ ] **Step 4: Implication.** `imply`. Forward five-valued simulation with the fault injected as D / D̄ at its site. No need to reset gate outputs first; each is overwritten. A good value equal to the stuck value stays 0/1 (fault not activated).
-- [ ] **Step 5: Status tests.** `error_at_output`, `d_frontier`, `test_impossible` (X-path check optional).
+- [x] **Step 3: Structure.** `Podem::Podem`: topological order (P2's `gate_order`, now public in `fault_simulator.hpp`), net → driver gate, net → fanout gates, PI/PO lookup.
+- [x] **Step 4: Implication.** `imply`. Forward five-valued simulation with the fault injected as D / D̄ at its site. No need to reset gate outputs first; each is overwritten. A good value equal to the stuck value stays 0/1 (fault not activated).
+- [x] **Step 5: Status tests.** `error_at_output`, `d_frontier`, `test_impossible` (X-path check optional).
 - [ ] **Step 6: Objective.** Activate the fault first; otherwise pick a D-frontier gate and an X input at its non-controlling value.
 - [ ] **Step 7: Backtrace.** Follow X inputs back to a PI, flipping the value at inverting gates.
 - [ ] **Step 8: Search.** `search` (recursive decide / flip / reset to X, backtrack limit) and `generate` (reset all nets to X, `imply`, `search`, read PI values in `circuit.inputs` order).
