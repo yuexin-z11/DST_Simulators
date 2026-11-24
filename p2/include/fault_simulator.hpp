@@ -29,6 +29,9 @@ struct Fault
 // Fault lists are sets so union, intersection, and difference are direct.
 using FaultSet = std::set<Fault>;
 
+// returns gate indices and throws on a cycle or a missing source
+std::vector<std::size_t> gate_order(const Circuit& circuit);
+
 // Enumerate both stuck-at values for every net: primary inputs, primary
 // outputs, and gate outputs.
 FaultSet all_net_faults(const Circuit& circuit);

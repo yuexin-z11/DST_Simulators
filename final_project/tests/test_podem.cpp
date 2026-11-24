@@ -1,5 +1,4 @@
-// Checks for PODEM. Each check prints PASS or FAIL; exit status is nonzero if
-// any check fails. Run with `make -C final_project check`.
+// PODEM checks: PASS/FAIL per check, nonzero exit on any failure
 #include "podem.hpp"
 
 #include <functional>
@@ -11,29 +10,69 @@
 
 namespace
 {
-// TODO Step 1-2: check_logic5 — invert(), and hand-written evaluate() rows
-// such as AND(D, 1) = D, AND(D, Dbar) = 0, NAND(D, X) = X, OR(Dbar, 0) = Dbar.
+// logic5: invert() and hand-derived evaluate() rows
 void check_logic5()
 {
-    throw std::logic_error("not written yet");
+    // fail with the gate and inputs in the message
+    auto expect = [](const std::string& kind, Value a, Value b, Value want) {
+        if (evaluate(kind, a, b) != want)
+        {
+            throw std::runtime_error(kind + "(" + to_char(a) + "," + to_char(b) + ")");
+        }
+    };
+
+    // invert(D) = Dbar
+    if (invert(Value::D) != Value::Dbar) throw std::runtime_error("invert(D)");
+    // invert(X) = X  (unknown stays unknown)
+    if (invert(Value::X) != Value::X) throw std::runtime_error("invert(X)");
+
+    // AND(D, 1) = D  (non-controlling input passes D)
+    expect("AND", Value::D, Value::One, Value::D);
+    // AND(D, 0) = 0  (controlling value kills D)
+    expect("AND", Value::D, Value::Zero, Value::Zero);
+    // AND(D, Dbar) = 0  (good 1&0, faulty 0&1)
+    expect("AND", Value::D, Value::Dbar, Value::Zero);
+    // AND(Dbar, D) = 0  (order swapped)
+    expect("AND", Value::Dbar, Value::D, Value::Zero);
+    // AND(D, X) = X  (X can still block D)
+    expect("AND", Value::D, Value::X, Value::X);
+    // AND(Dbar, X) = X  (X can still block Dbar)
+    expect("AND", Value::Dbar, Value::X, Value::X);
+
+    // OR(D, 0) = D  (non-controlling input passes D)
+    expect("OR", Value::D, Value::Zero, Value::D);
+    // OR(D, Dbar) = 1  (good 1|0, faulty 0|1)
+    expect("OR", Value::D, Value::Dbar, Value::One);
+    // OR(Dbar, D) = 1  (order swapped)
+    expect("OR", Value::Dbar, Value::D, Value::One);
+    // OR(D, X) = X  (X can still block D)
+    expect("OR", Value::D, Value::X, Value::X);
+    // OR(Dbar, X) = X  (X can still block Dbar)
+    expect("OR", Value::Dbar, Value::X, Value::X);
+
+    // NAND(D, 1) = Dbar  (inverting gate flips D)
+    expect("NAND", Value::D, Value::One, Value::Dbar);
+    // NAND(D, 0) = 1  (controlling value kills D)
+    expect("NAND", Value::D, Value::Zero, Value::One);
+
+    // NOR(D, Dbar) = 0  (good 1|0 = 1, faulty 0|1 = 1, then inverted)
+    expect("NOR", Value::D, Value::Dbar, Value::Zero);
 }
 
-// TODO Step 8-9: check_small — on p2/tests/small.net style hand circuits, every
-// fault gets a test that verify_test() accepts; a deliberately redundant fault
-// (e.g. OR(a, NOT a) output s-a-1) is reported Undetectable.
+// small circuits: every test verifies, redundant fault -> Undetectable
+// TODO Step 9
 void check_small()
 {
     throw std::logic_error("not written yet");
 }
 
-// TODO Step 11: check_s27_exhaustive — for every s27 fault, PODEM says
-// Detected exactly when some of the 128 input vectors detects it (use
-// detect_over_vectors), and every Detected vector passes verify_test().
+// s27: PODEM agrees with all 128 vectors (detect_over_vectors)
+// TODO Step 11
 void check_s27_exhaustive()
 {
     throw std::logic_error("not written yet");
 }
-} // namespace
+}  // namespace
 
 int main()
 {

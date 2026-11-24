@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Run PODEM on the four required fault lists and save one result file per
-# circuit under final_project/results/. Run from anywhere.
+# run PODEM on the 4 required fault lists -> results/<circuit>_podem.txt
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$here/results"

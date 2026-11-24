@@ -18,60 +18,6 @@ struct NetState
     FaultSet faults;
 };
 
-// Return gate indices so every gate comes after the gates that drive its
-// inputs. Circuit files list gates in any order, so this reuses the ready-queue
-// scheduling from Circuit::simulate in Part 1.
-std::vector<std::size_t> gate_order(const Circuit& circuit)
-{
-    // Primary inputs exist before any gate runs.
-    std::unordered_set<int> available(circuit.inputs.begin(), circuit.inputs.end());
-
-    std::queue<std::size_t> ready;
-    std::vector<std::size_t> missing(circuit.gates.size(), 0);
-    std::unordered_map<int, std::vector<std::size_t>> consumers;
-
-    // Count each gate's unavailable sources; a repeated source counts once.
-    for (std::size_t i = 0; i < circuit.gates.size(); ++i)
-    {
-        const Gate& gate = circuit.gates[i];
-        const std::unordered_set<int> sources(gate.sources.begin(), gate.sources.end());
-        for (int source : sources)
-        {
-            if (available.count(source) == 0)
-            {
-                ++missing[i];
-                consumers[source].push_back(i);
-            }
-        }
-        if (missing[i] == 0) ready.push(i);
-    }
-
-    // Take ready gates in turn, then release the gates waiting on this output.
-    std::vector<std::size_t> order;
-    while (!ready.empty())
-    {
-        const std::size_t index = ready.front();
-        ready.pop();
-        order.push_back(index);
-
-        const auto waiting = consumers.find(circuit.gates[index].destination);
-        if (waiting != consumers.end())
-        {
-            for (std::size_t consumer : waiting->second)
-            {
-                if (--missing[consumer] == 0) ready.push(consumer);
-            }
-        }
-    }
-
-    // A gate that never became ready means a cycle or a missing source.
-    if (order.size() != circuit.gates.size())
-    {
-        throw std::runtime_error("Cannot order gates: cycle or missing source");
-    }
-    return order;
-}
-
 // Output bit of one gate given its input bits (b is ignored for INV/BUF).
 int gate_value(const Gate& gate, int a, int b)
 {
@@ -149,6 +95,60 @@ NetState propagate_gate(const Gate& gate, const std::vector<const NetState*>& in
     return out;
 }
 } // namespace
+
+// Return gate indices so every gate comes after the gates that drive its
+// inputs. Circuit files list gates in any order, so this reuses the ready-queue
+// scheduling from Circuit::simulate in Part 1.
+std::vector<std::size_t> gate_order(const Circuit& circuit)
+{
+    // Primary inputs exist before any gate runs.
+    std::unordered_set<int> available(circuit.inputs.begin(), circuit.inputs.end());
+
+    std::queue<std::size_t> ready;
+    std::vector<std::size_t> missing(circuit.gates.size(), 0);
+    std::unordered_map<int, std::vector<std::size_t>> consumers;
+
+    // Count each gate's unavailable sources; a repeated source counts once.
+    for (std::size_t i = 0; i < circuit.gates.size(); ++i)
+    {
+        const Gate& gate = circuit.gates[i];
+        const std::unordered_set<int> sources(gate.sources.begin(), gate.sources.end());
+        for (int source : sources)
+        {
+            if (available.count(source) == 0)
+            {
+                ++missing[i];
+                consumers[source].push_back(i);
+            }
+        }
+        if (missing[i] == 0) ready.push(i);
+    }
+
+    // Take ready gates in turn, then release the gates waiting on this output.
+    std::vector<std::size_t> order;
+    while (!ready.empty())
+    {
+        const std::size_t index = ready.front();
+        ready.pop();
+        order.push_back(index);
+
+        const auto waiting = consumers.find(circuit.gates[index].destination);
+        if (waiting != consumers.end())
+        {
+            for (std::size_t consumer : waiting->second)
+            {
+                if (--missing[consumer] == 0) ready.push(consumer);
+            }
+        }
+    }
+
+    // A gate that never became ready means a cycle or a missing source.
+    if (order.size() != circuit.gates.size())
+    {
+        throw std::runtime_error("Cannot order gates: cycle or missing source");
+    }
+    return order;
+}
 
 FaultSet all_net_faults(const Circuit& circuit)
 {

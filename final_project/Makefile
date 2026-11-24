@@ -1,5 +1,4 @@
-# Build the PODEM test generator. Reuses the Part 1 circuit parser and the
-# Part 2 deductive fault simulator (used to verify every generated vector).
+# build PODEM on the P1 parser and P2 fault simulator
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -g
 CPPFLAGS = -Iinclude -I../p1/include -I../p2/include
@@ -23,6 +22,6 @@ build/test_podem: tests/test_podem.cpp $(LIB_DEPS) | build
 check: build/test_podem
 	./build/test_podem
 
-# Generate and verify tests for all 32 faults listed in the project brief.
+# generate and verify the 32 faults from the brief
 required: build/podem
 	./scripts/run_required.sh

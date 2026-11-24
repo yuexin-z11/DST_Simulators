@@ -1,6 +1,4 @@
-// Command-line PODEM: generates a test for one fault or for every fault in a
-// fault-list file, verifies each vector with the Part 2 deductive simulator,
-// and writes the results to an output file.
+// PODEM CLI: generate, verify, and write a test per fault
 #include "podem.hpp"
 
 #include <exception>
@@ -14,7 +12,7 @@ void usage(std::ostream& stream)
     stream << "Usage: podem (--fault NET STUCK_AT | --faults FILE) --output FILE "
               "CIRCUIT_FILE\n";
 }
-} // namespace
+}  // namespace
 
 int main(int argc, char* argv[])
 {
@@ -25,15 +23,7 @@ int main(int argc, char* argv[])
     }
     try
     {
-        // TODO Step 10:
-        //   1. Parse --fault NET SA  or  --faults FILE (reuse read_fault_list),
-        //      then --output FILE, then CIRCUIT_FILE.
-        //   2. Circuit::read, validate_fault_list.
-        //   3. One Podem object; for each fault call generate().
-        //   4. Write one line per fault, e.g.
-        //        16 0 X0X10X0 verified
-        //        42 1 UNDETECTABLE
-        //      and also echo it to stdout for the demo.
+        // TODO Step 10: parse args, run Podem per fault, write + echo results
         usage(std::cerr);
         return 2;
     }
