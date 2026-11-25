@@ -95,10 +95,43 @@ void check_small()
 }
 
 // s27: PODEM agrees with all 128 vectors (detect_over_vectors)
-// TODO Step 11
 void check_s27_exhaustive()
 {
-    throw std::logic_error("not written yet");
+    // make check runs from final_project/
+    const Circuit s27 = Circuit::read("../p1/s27.txt");
+    const FaultSet faults = all_net_faults(s27);
+
+    // all 2^7 input vectors, as bit strings
+    std::vector<std::string> vectors;
+    for (int n = 0; n < 128; ++n)
+    {
+        std::string v;
+        for (int bit = 6; bit >= 0; --bit) v += ((n >> bit) & 1) ? '1' : '0';
+        vectors.push_back(v);
+    }
+
+    // true answer: detected by at least one vector
+    const FaultSet detectable = detect_over_vectors(s27, vectors, faults);
+
+    // PODEM must agree with brute force on every fault
+    Podem podem(s27);
+    for (const Fault& f : faults)
+    {
+        const PodemResult r = podem.generate(f);
+        const std::string name = "net " + std::to_string(f.net) + " s-a-" +
+                                 std::to_string(f.stuck_at);
+
+        // Detected exactly when some vector detects it
+        const bool podem_found = r.status == Status::Detected;
+        const bool truly_detectable = detectable.count(f) == 1;
+        if (podem_found != truly_detectable) throw std::runtime_error("s27 disagrees: " + name);
+
+        // a found test must also pass the P2 check
+        if (podem_found && !verify_test(s27, f, r.vector))
+        {
+            throw std::runtime_error("s27 vector fails: " + name);
+        }
+    }
 }
 }  // namespace
 

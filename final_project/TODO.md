@@ -26,7 +26,7 @@ Due **Dec 3, 2026** (Canvas) + a live demo with faults given on the day. Work to
   ```
 - [x] **Step 9: Verification.** `fill_x`, `verify_test`: the Part 2 deductive simulator must detect the fault with both 0-fill and 1-fill. Write `check_small`: hand circuits like `p2/tests/small.net` where every fault's test passes `verify_test`, plus a redundant fault (e.g. OR(a, NOT a) output s-a-1) reported Undetectable.
 - [x] **Step 10: CLI.** `src/main.cpp`: `--fault NET SA` / `--faults FILE`, `--output FILE`, prints and writes each vector + verified / UNDETECTABLE. Steps: parse args (reuse `read_fault_list`), `Circuit::read` + `validate_fault_list`, one `Podem` object, `generate` per fault. Line format, e.g. `16 0 X0X10X0 verified` or `42 1 UNDETECTABLE`.
-- [ ] **Step 11: Independent check.** `check_s27_exhaustive`: PODEM's Detected/Undetectable agrees with brute force over all 128 s27 vectors.
+- [x] **Step 11: Independent check.** `check_s27_exhaustive`: PODEM's Detected/Undetectable agrees with brute force over all 128 s27 vectors.
 - [ ] **Hand check.** Derive tests by hand for a few s27 faults (brief requires this) and compare with PODEM + the sample table (`sample_PODEM.pdf`: s27 16/0 → `X0X10X0`, 18/1 → `11X101X`).
 
 ## Required runs
