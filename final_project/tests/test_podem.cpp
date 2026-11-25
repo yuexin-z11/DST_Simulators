@@ -60,10 +60,38 @@ void check_logic5()
 }
 
 // small circuits: every test verifies, redundant fault -> Undetectable
-// TODO Step 9
 void check_small()
 {
-    throw std::logic_error("not written yet");
+    // AND 1 2 3, INV 3 4  (same as p2/tests/small.net)
+    Circuit small;
+    small.inputs = {1, 2};
+    small.outputs = {4};
+    small.gates = {{"AND", {1, 2}, 3}, {"INV", {3}, 4}};
+
+    // every net fault: Detected, and the P2 simulator agrees
+    Podem podem(small);
+    for (const Fault& f : all_net_faults(small))
+    {
+        const PodemResult r = podem.generate(f);
+        if (r.status != Status::Detected || !verify_test(small, f, r.vector))
+        {
+            throw std::runtime_error("small: net " + std::to_string(f.net) + " s-a-" +
+                                     std::to_string(f.stuck_at));
+        }
+    }
+
+    // OR(a, NOT a) is always 1, so output s-a-1 is redundant
+    Circuit redundant;
+    redundant.inputs = {1};
+    redundant.outputs = {3};
+    redundant.gates = {{"INV", {1}, 2}, {"OR", {1, 2}, 3}};
+
+    // net 3 s-a-1  (expect Undetectable)
+    Podem podem2(redundant);
+    if (podem2.generate({3, 1}).status != Status::Undetectable)
+    {
+        throw std::runtime_error("redundant: net 3 s-a-1 not Undetectable");
+    }
 }
 
 // s27: PODEM agrees with all 128 vectors (detect_over_vectors)

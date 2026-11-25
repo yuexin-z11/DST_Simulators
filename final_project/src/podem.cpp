@@ -117,40 +117,123 @@ bool Podem::test_impossible() const
 
 std::pair<int, int> Podem::objective() const
 {
-    // TODO Step 6
-    throw std::logic_error("TODO Step 6: objective");
+    // activate: drive the site opposite to the stuck value
+    if (values_.at(fault_.net) == Value::X) return {fault_.net, fault_.stuck_at == 0 ? 1 : 0};
+
+    // propagate: non-controlling value on an X input of a D-frontier gate
+    const Gate& gate = circuit_.gates[d_frontier().front()];
+    for (int source : gate.sources)
+    {
+        if (values_.at(source) == Value::X)
+        {
+            return {source, controlling_value(gate.kind) == 0 ? 1 : 0};
+        }
+    }
+    // a frontier gate always has an X input (X output with a D input)
+    throw std::logic_error("D-frontier gate has no X input");
 }
 
 std::pair<int, int> Podem::backtrace(int net, int value) const
 {
-    // TODO Step 7: follow X inputs to a PI, flip value at inverting gates
-    (void)net; (void)value;
-    throw std::logic_error("TODO Step 7: backtrace");
+    // walk back until we reach a PI
+    while (!is_input_.count(net))
+    {
+        const Gate& gate = circuit_.gates[driver_.at(net)];
+        // NAND/NOR/INV flip the needed value
+        if (is_inverting(gate.kind)) value = !value;
+
+        // step to an X input of the driving gate
+        for (int source : gate.sources)
+        {
+            if (values_.at(source) == Value::X)
+            {
+                net = source;
+                break;
+            }
+        }
+    }
+    return {net, value};
 }
 
 bool Podem::search()
 {
-    // TODO Step 8: decide / flip / reset to X; stop past max_backtracks_
-    throw std::logic_error("TODO Step 8: search");
+    // test found
+    if (error_at_output()) return true;
+    // dead branch: undo and try something else
+    if (test_impossible()) return false;
+
+    // next goal, mapped to a PI decision
+    const auto [net, value] = objective();
+    const auto [pi, pv] = backtrace(net, value);
+
+    // try the backtraced value
+    values_[pi] = from_bit(pv);
+    imply();
+    if (search()) return true;
+
+    // one backtrack; give up once over the limit
+    if (++backtracks_ > max_backtracks_) return false;
+
+    // try the opposite value
+    values_[pi] = from_bit(!pv);
+    imply();
+    if (search()) return true;
+
+    // both failed: undo the decision
+    values_[pi] = Value::X;
+    imply();
+    return false;
 }
 
 PodemResult Podem::generate(const Fault& fault)
 {
-    // TODO Step 8: reset nets to X, imply(), search(), read PIs in input order
-    (void)fault;
-    throw std::logic_error("TODO Step 8: generate");
+    // fresh search state for this fault
+    fault_ = fault;
+    backtracks_ = 0;
+    values_.clear();
+
+    // every net starts unassigned
+    for (int net : circuit_.inputs) values_[net] = Value::X;
+    for (const Gate& gate : circuit_.gates) values_[gate.destination] = Value::X;
+
+    imply();
+    const bool found = search();
+
+    // over the limit means we gave up, not that no test exists
+    if (backtracks_ > max_backtracks_) return {Status::Aborted, "", backtracks_};
+    if (!found) return {Status::Undetectable, "", backtracks_};
+
+    // PI values in declaration order
+    std::string vector;
+    for (int net : circuit_.inputs)
+    {
+        const Value v = values_.at(net);
+        // fault on a PI: report its good value (D = good 1, Dbar = good 0)
+        if (v == Value::D) vector += '1';
+        else if (v == Value::Dbar) vector += '0';
+        else vector += to_char(v);
+    }
+    return {Status::Detected, vector, backtracks_};
 }
 
 std::string fill_x(const std::string& vector, char fill)
 {
-    // TODO Step 9
-    (void)fill;
-    return vector;
+    // copy, then replace each unassigned bit
+    std::string filled = vector;
+    for (char& bit : filled)
+    {
+        if (bit == 'X') bit = fill;
+    }
+    return filled;
 }
 
 bool verify_test(const Circuit& circuit, const Fault& fault, const std::string& vector)
 {
-    // TODO Step 9: detect_faults with {fault} for fill '0' and fill '1'
-    (void)circuit; (void)fault; (void)vector;
-    throw std::logic_error("TODO Step 9: verify_test");
+    // a real test detects the fault whichever way the X bits are applied
+    for (char fill : {'0', '1'})
+    {
+        const FaultSet detected = detect_faults(circuit, fill_x(vector, fill), {fault});
+        if (detected.count(fault) == 0) return false;
+    }
+    return true;
 }
