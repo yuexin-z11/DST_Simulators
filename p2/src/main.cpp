@@ -1,5 +1,4 @@
-// Command-line fault simulator: simulates all net faults or a fault-list file
-// over the given vectors and writes the detected faults to an output file.
+// fault simulator CLI: detected faults over the given vectors -> output file
 #include "fault_simulator.hpp"
 
 #include <exception>
@@ -27,15 +26,16 @@ int main(int argc, char* argv[])
     }
     try
     {
-        // The shortest valid command has 5 arguments after the program name.
+        // shortest valid command has 5 arguments after the program name
         if (argc < 6)
         {
             usage(std::cerr);
             return 2;
         }
-        int index = 1; // Position of the next unread argument.
+        // position of the next unread argument
+        int index = 1;
 
-        // Mode: --all, or --faults FILE.
+        // mode: --all or --faults FILE
         const std::string mode = argv[index++];
         std::string fault_file;
         if (mode == "--faults")
@@ -47,7 +47,7 @@ int main(int argc, char* argv[])
             throw std::invalid_argument("First argument must be --all or --faults FILE");
         }
 
-        // Output file.
+        // output file
         if (std::string(argv[index]) != "--output")
         {
             throw std::invalid_argument("Expected --output FILE");
@@ -55,7 +55,7 @@ int main(int argc, char* argv[])
         const std::string output_path = argv[index + 1];
         index += 2;
 
-        // Circuit file, then every remaining argument is a vector.
+        // circuit file, then every remaining argument is a vector
         if (index + 1 >= argc)
         {
             throw std::invalid_argument("Expected a circuit file and at least one vector");
@@ -63,7 +63,7 @@ int main(int argc, char* argv[])
         const Circuit circuit = Circuit::read(argv[index++]);
         const std::vector<std::string> vectors(argv + index, argv + argc);
 
-        // Faults to simulate; a fault file is checked against the circuit.
+        // faults to simulate (a fault file is checked against the circuit)
         FaultSet selected;
         if (mode == "--all")
         {
@@ -75,11 +75,10 @@ int main(int argc, char* argv[])
             validate_fault_list(circuit, selected);
         }
 
-        // Union of detected faults over all vectors.
+        // union of detected faults over all vectors
         const FaultSet detected = detect_over_vectors(circuit, vectors, selected);
 
-        // Write only after simulation succeeds, so an error never leaves a
-        // plausible but incomplete result file.
+        // write only after simulation succeeds (no half-finished result file)
         std::ofstream output(output_path);
         if (!output) throw std::runtime_error("Cannot write output file: " + output_path);
         output << "Detected faults:\n";

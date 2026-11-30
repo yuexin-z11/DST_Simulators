@@ -1,5 +1,3 @@
-# course handouts and generated output stay local
-/final_project.doc
-/sample_PODEM.pdf
+# build output and generated results stay local
 /build/
 /results/

@@ -18,7 +18,7 @@ Work top to bottom. Each step names the file and function to fill in; run `make 
 
 - [x] **Step 9: Coverage runner.** `src/random_coverage.cpp`. Seeded random vectors, a per-vector cumulative coverage CSV, and the 75% / 90% thresholds.
 - [x] **Step 10: Plots.** `scripts/plot_coverage.py`. One coverage curve per circuit.
-- [ ] **Step 11: Report.** A concise typed report covering the data structures, algorithm, Part (a) faults, Part (b) plots and thresholds, the seed, and the denominator.
+- [x] **Step 11: Report.** A concise typed report covering the data structures, algorithm, Part (a) faults, Part (b) plots and thresholds, the seed, and the denominator.
 
 ## Required Part (a) vectors
 

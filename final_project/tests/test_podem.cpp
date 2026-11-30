@@ -121,7 +121,7 @@ void check_s27_exhaustive()
         const std::string name = "net " + std::to_string(f.net) + " s-a-" +
                                  std::to_string(f.stuck_at);
 
-        // Detected exactly when some vector detects it
+        // PODEM must find a test exactly when some vector detects it
         const bool podem_found = r.status == Status::Detected;
         const bool truly_detectable = detectable.count(f) == 1;
         if (podem_found != truly_detectable) throw std::runtime_error("s27 disagrees: " + name);

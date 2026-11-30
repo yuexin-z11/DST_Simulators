@@ -1,4 +1,4 @@
-# Build the fault simulator tools using the existing circuit parser.
+# build the fault simulator tools on top of the P1 parser
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -g
 CPPFLAGS = -Iinclude -I../p1/include

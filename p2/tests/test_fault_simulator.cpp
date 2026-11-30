@@ -1,7 +1,5 @@
-// Checks for the deductive simulator: hand-derived expected faults on small
-// circuits, plus a cross-check against an independent serial fault simulator on
-// the benchmark circuits. Each check prints PASS or FAIL; the program exits
-// nonzero if any check fails.
+// deductive simulator checks: hand-derived small circuits + serial cross-check
+// prints PASS or FAIL per check, exits nonzero on any failure
 #include "fault_simulator.hpp"
 
 #include <functional>
@@ -33,7 +31,7 @@ Circuit two_input(const std::string& kind)
     return circuit;
 }
 
-// Hand-derived expectations for single gates and a reconvergent circuit.
+// hand-derived results for single gates and a reconvergent circuit
 void check_gates()
 {
     expect_faults(two_input("AND"), "11", {{1, 0}, {2, 0}, {3, 0}});
@@ -44,8 +42,8 @@ void check_gates()
     expect_faults(two_input("NAND"), "11", {{1, 0}, {2, 0}, {3, 1}});
     expect_faults(two_input("NOR"), "11", {{3, 1}});
 
-    // Gates are listed before their drivers. An input fault reaches both OR
-    // inputs and must cancel there.
+    // gates listed before their drivers; an input fault reaches both OR inputs
+    // and must cancel there
     Circuit reconvergent;
     reconvergent.inputs = {1};
     reconvergent.outputs = {4};
@@ -54,14 +52,14 @@ void check_gates()
     expect_faults(reconvergent, "1", {{2, 0}, {4, 0}});
 }
 
-// An AND gate has three nets, each with two faults.
+// an AND gate has three nets, two faults each
 void check_enumeration()
 {
     const FaultSet faults = all_net_faults(two_input("AND"));
     if (faults.size() != 6) throw std::runtime_error("Expected 6 faults for 3 nets");
 }
 
-// tests/sample.faults has a heading row and three faults.
+// tests/sample.faults: a heading row and three faults
 void check_fault_file()
 {
     const FaultSet faults = read_fault_list("tests/sample.faults");
@@ -71,7 +69,7 @@ void check_fault_file()
     }
 }
 
-// Real nets must be accepted; net 99 does not exist and must be rejected.
+// real nets accepted, net 99 does not exist and must be rejected
 void check_validation()
 {
     const Circuit circuit = two_input("AND");
@@ -87,14 +85,14 @@ void check_validation()
     throw std::runtime_error("Fault on missing net 99 was accepted");
 }
 
-// Only requested faults are reported, even when others are detected.
+// only requested faults are reported, even if others are detected
 void check_selection()
 {
     const FaultSet filtered = detect_faults(two_input("AND"), "11", {{1, 0}, {3, 0}});
     if (filtered != FaultSet{{1, 0}, {3, 0}}) throw std::runtime_error("Selection failed");
 }
 
-// "11" detects {1,0},{2,0},{3,0}; "00" detects {3,1}. The union has all four.
+// "11" detects {1,0},{2,0},{3,0}; "00" detects {3,1}; union has all four
 void check_vector_union()
 {
     const Circuit circuit = two_input("AND");
@@ -106,8 +104,8 @@ void check_vector_union()
     }
 }
 
-// Output bit of one gate. Kept separate from the library on purpose, so the
-// serial reference shares no code with the deductive simulator.
+// output bit of one gate, kept apart from the library on purpose
+// (the serial reference shares no code with the deductive one)
 int serial_gate(const std::string& kind, int a, int b)
 {
     if (kind == "INV") return !a;
@@ -119,9 +117,8 @@ int serial_gate(const std::string& kind, int a, int b)
     throw std::runtime_error("Unsupported gate operation: " + kind);
 }
 
-// Output bits of the circuit with one fault forced on its net (nullptr means
-// fault-free). Gates are swept repeatedly until every gate has a value, so no
-// dependency order is needed.
+// circuit outputs with one fault forced (nullptr = fault-free)
+// sweeps gates until all have values, so no gate order is needed
 std::string serial_outputs(const Circuit& circuit, const std::string& vector,
                            const Fault* fault)
 {
@@ -130,7 +127,7 @@ std::string serial_outputs(const Circuit& circuit, const std::string& vector,
     {
         values[circuit.inputs[i]] = vector[i] - '0';
     }
-    // A faulty primary input is stuck before any gate reads it.
+    // a faulty PI is stuck before any gate reads it
     if (fault != nullptr && values.count(fault->net) != 0)
     {
         values[fault->net] = fault->stuck_at;
@@ -146,7 +143,7 @@ std::string serial_outputs(const Circuit& circuit, const std::string& vector,
             const Gate& gate = circuit.gates[i];
             if (evaluated[i]) continue;
 
-            // Skip this gate until all of its sources have values.
+            // skip this gate until all its sources have values
             bool ready = true;
             for (int source : gate.sources)
             {
@@ -157,7 +154,7 @@ std::string serial_outputs(const Circuit& circuit, const std::string& vector,
             const int a = values.at(gate.sources[0]);
             const int b = gate.sources.size() > 1 ? values.at(gate.sources[1]) : 0;
             int out = serial_gate(gate.kind, a, b);
-            // A faulty gate output ignores what the gate computed.
+            // a faulty gate output ignores what the gate computed
             if (fault != nullptr && fault->net == gate.destination) out = fault->stuck_at;
 
             values[gate.destination] = out;
@@ -176,7 +173,7 @@ std::string serial_outputs(const Circuit& circuit, const std::string& vector,
     return result;
 }
 
-// A fault is detected when forcing it changes any output bit.
+// detected = forcing the fault changes any output bit
 FaultSet serial_detect(const Circuit& circuit, const std::string& vector)
 {
     const std::string good = serial_outputs(circuit, vector, nullptr);
@@ -188,8 +185,8 @@ FaultSet serial_detect(const Circuit& circuit, const std::string& vector)
     return detected;
 }
 
-// Deductive and serial results must match on the eight Part (a) vectors and on
-// all 128 s27 vectors. The benchmark circuits are local files in ../p1.
+// deductive and serial must match on the eight part (a) vectors
+// and all 128 s27 vectors (benchmark circuits are in ../p1)
 void check_against_serial()
 {
     const std::vector<std::pair<std::string, std::vector<std::string>>> cases = {
@@ -211,7 +208,7 @@ void check_against_serial()
         }
     }
 
-    // s27 has 7 inputs, so checking every possible vector is cheap.
+    // s27 has 7 inputs, so checking every vector is cheap (128)
     const Circuit s27 = Circuit::read("../p1/s27.txt");
     for (int n = 0; n < 128; ++n)
     {

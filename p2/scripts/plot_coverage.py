@@ -1,14 +1,12 @@
-"""Plot fault coverage against the number of applied random vectors.
-
-Usage: python3 p2/scripts/plot_coverage.py p2/results/*_coverage.csv
-Writes one PNG next to each CSV produced by random_coverage.
-"""
+# plot coverage vs applied random vectors (one PNG per random_coverage CSV)
+# usage: python3 p2/scripts/plot_coverage.py p2/results/*_coverage.csv
 import csv
 import sys
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")  # Write files only; no display window is needed.
+# write files only, no display window
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
@@ -36,14 +34,12 @@ def main():
 
         fig, ax = plt.subplots(figsize=(6, 3.5))
 
-        # Coverage only changes when a vector detects a new fault, so a step
-        # line shows it exactly instead of drawing slopes between points.
+        # coverage only rises when a vector finds a new fault,
+        # so a step line shows it exactly
         ax.step(counts, coverage, where="post", color="tab:blue", linewidth=1.6)
 
-        # Dashed threshold lines, labelled at the right edge, and a marker at
-        # the first vector that goes above each one. The 75% label sits below
-        # right of its point and the 90% label above left, so the two never
-        # collide when the crossings are close together (as on s27).
+        # dashed 75%/90% lines with a marker at the first crossing
+        # labels sit on opposite sides so they don't collide (as on s27)
         label_offsets = {75: ((6, -12), "left"), 90: ((-6, 6), "right")}
         for threshold in THRESHOLDS:
             ax.axhline(threshold, linestyle="--", color="gray", linewidth=0.9)
@@ -57,13 +53,13 @@ def main():
                             textcoords="offset points", ha=align, fontsize=8,
                             color="tab:red")
 
-        # Log scale: coverage rises within the first ~50 vectors, then
-        # creeps toward 100% over the rest of the run. Plain tick labels
-        # (1, 10, 100, 1000) read more easily than powers of ten.
+        # log x axis: most of the rise is in the first ~50 vectors
+        # plain tick labels (1, 10, 100, 1000) read easier than powers of ten
         ax.set_xscale("log")
         ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
         ax.set_xlim(1, counts[-1])
-        ax.set_ylim(0, 105)  # Leave room so the 100% level is not hidden by the frame.
+        # headroom so the 100% level isn't hidden by the frame
+        ax.set_ylim(0, 105)
         ax.grid(True, which="major", color="0.9", linewidth=0.6)
         ax.set_axisbelow(True)
 

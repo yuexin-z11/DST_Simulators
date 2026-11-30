@@ -1,4 +1,4 @@
-# Build the CLI and batch runner, then run circuit regression checks.
+# build the CLI and batch runner, then run regression checks
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -g
 CPPFLAGS = -Iinclude

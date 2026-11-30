@@ -1,21 +1,39 @@
 # DST Simulators
 
-A C++17 simulator for combinational Boolean circuits. It parses node declarations and logic gates, evaluates binary input vectors, and reports output bits in declaration order. A dependency queue lets gates appear in any order in the circuit file. The project also includes a batch runner for four benchmark circuits and an [Excel results workbook](p1/report_tables.xlsx). A [deductive fault simulator](p2/README.md) propagates stuck-at fault lists through the same circuits, supports all-net or file-selected faults, and measures random-vector fault coverage.
+C++17 tools for combinational circuits, built across the three ECE 6140 projects:
+
+| Folder | Project | What it does |
+| --- | --- | --- |
+| [`p1/`](p1/README.md) | Part 1 | Boolean circuit simulator: parses a netlist and evaluates input vectors |
+| [`p2/`](p2/README.md) | Part 2 | Deductive stuck-at fault simulator with random-vector coverage |
+| [`final_project/`](final_project/README.md) | Final | PODEM test generator; each vector is verified with the Part 2 simulator |
+
+Each project reuses the one before it: `p2` links the `p1` parser, and `final_project` links both.
 
 ## Quick start
 
 From the repository root, with `g++` (C++17) and GNU Make installed:
 
 ```bash
-make -C p1
-make -C p1 check
-./p1/build/simulator p1/tests/small.net 11 10
+make -C p1 && make -C p1 check
+make -C p2 && make -C p2 check
+make -C final_project && make -C final_project check
 ```
 
-The included example produces output `0` for input `11` and output `1` for input `10`. No external circuit files are needed for this example or the checks.
+Examples:
 
-## Input and assumptions
+```bash
+./p1/build/simulator p1/tests/small.net 11 10
+./p2/build/fault_simulator --all --output /dev/stdout p1/s27.txt 1101101
+./final_project/build/podem --fault 16 0 --output /dev/stdout p1/s27.txt
+```
 
-Circuit files declare `INPUT` and `OUTPUT` node IDs ending in `-1`, followed or preceded by `INV`, `BUF`, `AND`, `OR`, `NAND`, or `NOR` gate records. Input vectors contain one `0` or `1` per declared input node. The simulator expects well-formed combinational circuits with one driver per gate destination and resolvable sources; it does not model timing or stored state.
+## Circuit files
 
-The batch runner uses four local circuit descriptions that are not included in this repository. See the [detailed guide](p1/README.md) for the file syntax, batch file names, commands, outputs, and limitations. [Project status](p1/TODO.md) lists current follow-up work.
+Circuit files declare `INPUT` and `OUTPUT` node IDs ending in `-1`, plus `INV`, `BUF`, `AND`, `OR`, `NAND`, or `NOR` gate records in any order. Input vectors have one bit per declared input, in declaration order. The four course benchmark circuits (`p1/s27.txt`, `p1/s298f_2.txt`, `p1/s344f_2.txt`, `p1/s349f_2.txt`) stay local and are not tracked in Git; the small test circuits under `p1/tests/` and `p2/tests/` are.
+
+## Local-only folders (not in Git)
+
+- `handouts/`: course project briefs and the PODEM sample sheet
+- `notes/`: old session handoff notes
+- `*/build/`, `*/results/`: build output, generated results, reports and the submission zip

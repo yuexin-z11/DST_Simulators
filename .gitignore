@@ -15,3 +15,7 @@ p1/*.txt
 
 # Local session continuation notes (any folder)
 [Rr][Ee][Ss][Uu][Mm][Ee]*.[Mm][Dd]
+
+# Course handouts and personal notes stay local
+/handouts/
+/notes/

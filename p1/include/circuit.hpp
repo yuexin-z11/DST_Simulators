@@ -1,33 +1,35 @@
 #pragma once
 
-// Public data model and interfaces. Function bodies belong in circuit.cpp.
+// data model and interfaces (bodies in circuit.cpp)
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-// A gate consumes source node values and produces one destination node value.
-// Node IDs identify wires; they are not positions in an input vector.
-struct Gate {
+// gate: source node values -> one destination node value
+// node IDs name wires, not positions in an input vector
+struct Gate
+{
     std::string kind;
     std::vector<int> sources;
     int destination;
 };
 
-class Circuit {
+class Circuit
+{
 public:
-    // Preserve declaration order when assigning inputs and collecting outputs.
+    // kept in declaration order for assigning inputs and reading outputs
     std::vector<int> inputs;
     std::vector<int> outputs;
     std::vector<Gate> gates;
 
-    // Parse a local circuit description, assuming valid supplied file syntax.
+    // parse a circuit file (assumes valid syntax)
     static Circuit read(const std::string& path);
 
-    // Evaluate one vector using a queue of gates whose sources are available.
-    // Each call must create fresh values and scheduling information.
+    // evaluate one vector with a queue of gates whose sources are ready
+    // fresh values and scheduling state on every call
     std::string simulate(const std::string& input_vector) const;
 
 private:
-    // Apply one supported Boolean operation to already available source values.
+    // apply one Boolean operation to ready source values
     static int evaluate_gate(const Gate& gate, const std::unordered_map<int, int>& values);
 };

@@ -24,4 +24,4 @@ check: build/test_podem
 
 # generate and verify the 32 faults from the brief
 required: build/podem
-	./scripts/run_required.sh
+	bash ./scripts/run_required.sh
