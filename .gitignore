@@ -1,21 +1,18 @@
+# build output and generated results
+/build/
+/results/
+
+# benchmark circuits stay local (see circuits/README.md)
+/circuits/*.txt
+
+# python
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-p1/build/
+
+# editor, tool and OS files
 .DS_Store
 .agents/
 .codex/
-
-# Local circuit descriptions and generated simulation tables
 *.chat
-p1/*.txt
-**/results*.md
-**/results*.csv
-
-# Local session continuation notes (any folder)
-[Rr][Ee][Ss][Uu][Mm][Ee]*.[Mm][Dd]
-
-# Course handouts and personal notes stay local
-/handouts/
-/notes/
