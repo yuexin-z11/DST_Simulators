@@ -1,39 +1,83 @@
 # DST Simulators
 
-C++17 tools for combinational circuits, built across the three ECE 6140 projects:
+A small C++17 toolkit for **digital system testing** on gate-level combinational circuits. It reads a netlist and provides four command-line tools on one shared library:
 
-| Folder | Project | What it does |
-| --- | --- | --- |
-| [`p1/`](p1/README.md) | Part 1 | Boolean circuit simulator: parses a netlist and evaluates input vectors |
-| [`p2/`](p2/README.md) | Part 2 | Deductive stuck-at fault simulator with random-vector coverage |
-| [`final_project/`](final_project/README.md) | Final | PODEM test generator; each vector is verified with the Part 2 simulator |
+| Tool | What it does |
+| --- | --- |
+| `logicsim` | Logic simulation: computes the output vector for each input vector |
+| `faultsim` | Deductive stuck-at fault simulation: lists every fault a set of vectors detects |
+| `coverage` | Random-pattern fault coverage: applies seeded random vectors and records coverage after each one |
+| `atpg` | Automatic test pattern generation with **PODEM**; every generated test is verified by `faultsim`'s engine |
 
-Each project reuses the one before it: `p2` links the `p1` parser, and `final_project` links both.
+No third-party libraries are needed.
 
-## Quick start
+## Build and test
 
-From the repository root, with `g++` (C++17) and GNU Make installed:
-
-```bash
-make -C p1 && make -C p1 check
-make -C p2 && make -C p2 check
-make -C final_project && make -C final_project check
-```
-
-Examples:
+You need `g++` with C++17 support and GNU Make.
 
 ```bash
-./p1/build/simulator p1/tests/small.net 11 10
-./p2/build/fault_simulator --all --output /dev/stdout p1/s27.txt 1101101
-./final_project/build/podem --fault 16 0 --output /dev/stdout p1/s27.txt
+make            # builds build/logicsim, build/faultsim, build/coverage, build/atpg
+make check      # runs the unit tests and benchmark cross-checks
 ```
 
-## Circuit files
+The benchmark checks read circuit files from `circuits/` (see [circuits/README.md](circuits/README.md)).
 
-Circuit files declare `INPUT` and `OUTPUT` node IDs ending in `-1`, plus `INV`, `BUF`, `AND`, `OR`, `NAND`, or `NOR` gate records in any order. Input vectors have one bit per declared input, in declaration order. The four course benchmark circuits (`p1/s27.txt`, `p1/s298f_2.txt`, `p1/s344f_2.txt`, `p1/s349f_2.txt`) stay local and are not tracked in Git; the small test circuits under `p1/tests/` and `p2/tests/` are.
+## Usage
 
-## Local-only folders (not in Git)
+### logicsim
+```bash
+./build/logicsim CIRCUIT INPUT_VECTOR [INPUT_VECTOR ...]
+./build/logicsim tests/data/nand.net 11 10
+```
+Prints one row per vector: the circuit, the input vector and the output vector.
 
-- `handouts/`: course project briefs and the PODEM sample sheet
-- `notes/`: old session handoff notes
-- `*/build/`, `*/results/`: build output, generated results, reports and the submission zip
+### faultsim
+```bash
+./build/faultsim (--all | --faults FILE) --output FILE CIRCUIT VECTOR [VECTOR ...]
+./build/faultsim --all --output out.txt circuits/s27.txt 1101101 0101001
+./build/faultsim --faults tests/data/sample.faults --output out.txt tests/data/nand.net 11
+```
+`--all` simulates every net stuck-at-0 and stuck-at-1; `--faults` reads a fault list (one `net stuck-at-value` pair per line, with an optional `Netno stuck-at-value` heading). The output file lists the faults detected by at least one vector, then `Number of faults detected: N`.
+
+### coverage
+```bash
+./build/coverage CIRCUIT MAX_VECTORS SEED OUTPUT_CSV
+./build/coverage circuits/s27.txt 1000 6140 results/s27_coverage.csv
+python3 scripts/plot_coverage.py results/*_coverage.csv     # needs matplotlib
+```
+Writes one CSV row per vector (vectors applied, faults detected, total faults, coverage %) and prints how many vectors were needed to pass 75% and 90%.
+
+### atpg
+```bash
+./build/atpg (--fault NET STUCK_AT | --faults FILE) --output FILE CIRCUIT
+./build/atpg --fault 15 0 --output out.txt circuits/s27.txt
+```
+Each output line is `NET STUCK_AT VECTOR verified`, or `UNDETECTABLE` / `ABORTED`. Vector bits follow the circuit's `INPUT` order and `X` marks a don't-care input. `verified` means the deductive fault simulator detected the fault with the X bits filled all-0 and all-1.
+
+## Circuit format
+
+One record per line, gates in any order:
+
+```text
+INPUT 1 2 -1
+OUTPUT 4 -1
+AND 1 2 3
+INV 3 4
+```
+
+`INPUT` and `OUTPUT` list net IDs and end with `-1`. Gates are `OP source destination` for `INV`/`BUF` and `OP source1 source2 destination` for `AND`, `OR`, `NAND`, `NOR`. Input vectors have one bit per `INPUT` net, in declaration order.
+
+## Project layout
+
+```text
+include/dst/   public headers: circuit, fault_simulator, logic5, podem
+src/           library: parser + logic simulation, deductive fault simulation,
+               five-valued logic, PODEM
+src/tools/     one main() per command-line tool
+tests/         unit tests and benchmark cross-checks; tests/data/ holds small inputs
+circuits/      benchmark netlists (local, not tracked)
+scripts/       coverage plotting
+docs/          design notes
+```
+
+See [docs/design.md](docs/design.md) for how each algorithm is implemented.
